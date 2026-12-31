@@ -1,0 +1,26 @@
+{
+ "name": "Koninkrijk der Dieren",
+ "short_name": "Dierenrijk",
+ "description": "Ontdek Nederland, maak vrienden en leer alles voor het KNM-examen. Een gratis spel in het Nederlands.",
+ "lang": "nl",
+ "start_url": "./",
+ "scope": "./",
+ "id": "./",
+ "display": "standalone",
+ "background_color": "#5ab9e0",
+ "theme_color": "#5ab9e0",
+ "icons": [
+  {
+   "src": "icoon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icoon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
