@@ -41,7 +41,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #d8c7a4}button.go{bac
   <section id="title">
     <h1>Koninkrijk <small>der</small> Dieren</h1>
     <p class="box" id="tTekst">Ontdek Nederland, maak vrienden en leer alles voor het KNM-examen.</p>
-    <button class="go" id="bStart">Start</button>
+    <button class="go" id="bStart">START</button>
     <p id="door" lang="en">© 2026 Paeng. All rights reserved.</p>
   </section>
 
@@ -1709,12 +1709,12 @@ nl: {
 // 8-bit sound: two pulse channels, a triangle bass and noise drums, all made live in the browser.
 // Melody: one token per eighth note. "-" holds the last note, "." is silence.
 const SONGS = {
-  title: { bpm: 134, duty: .25, drums: 'k.h.s.h.k.k.s.hs', bass: '0 0 12 0 7 0 12 7',
-    chords: 'C G Am F C G F G F G Em Am F G C C', mel: ['G4 . G4 C5 - E5 G5 -', 'F5 - D5 - B4 - G4 -', 'A4 . A4 C5 - E5 A5 -', 'G5 F5 E5 F5 C5 - - -', 'G4 . G4 C5 - E5 G5 -', 'B5 - A5 G5 D5 - G5 -', 'A5 - G5 F5 A5 - C6 -', 'B5 - G5 - D5 - - .', 'C6 - - A5 F5 - A5 -', 'B5 - - G5 D5 - G5 -', 'G5 - E5 - B4 - E5 -', 'A5 - - - E5 - C5 -', 'F5 - A5 - C6 - A5 -', 'G5 - B5 - D6 - B5 -', 'C6 - G5 E5 G5 - C6 -', 'C6 - - - . . G4 G4'] },
-  ending: { bpm: 138, duty: .25, drums: 'k.hhs.h.k.khs.hs', bass: '0 0 12 0 7 7 12 7',
-    chords: 'C C F G Am F G G C Em F G F G C C', mel: ['C5 C5 C5 - G5 - E5 -', 'C5 - E5 G5 C6 - - -', 'A5 - A5 G5 F5 - A5 -', 'B5 - G5 - D6 - - -', 'C6 - B5 A5 E5 - A5 -', 'F5 - A5 C6 A5 - F5 -', 'G5 - A5 B5 D6 - B5 -', 'G5 - - - G5 A5 B5 -', 'C6 - C6 B5 C6 - G5 -', 'B5 - G5 - E5 - G5 -', 'A5 - C6 - F5 - A5 -', 'G5 A5 B5 G5 D6 - - -', 'C6 - A5 - F5 A5 C6 -', 'D6 - B5 - G5 B5 D6 -', 'E6 - D6 C6 G5 - C6 -', 'C6 - - - G5 - - .'] },
-  map: { bpm: 120, duty: .5, drums: 'k.h.s.h.k.k.s.h.', bass: '0 . 0 . 7 . 5 7',
-    chords: 'C Am F G C Am F G', mel: ['G4 C5 E5 C5 G5 - E5 -', 'A4 C5 E5 C5 A5 - G5 E5', 'F5 - A5 F5 C5 - F5 -', 'D5 E5 F5 D5 B4 - G4 -', 'G4 C5 E5 C5 G5 - C6 -', 'A5 - G5 E5 C5 - E5 -', 'F5 E5 D5 C5 A4 - C5 -', 'D5 - B4 - G4 A4 B4 -'] },
+  title: { bpm: 128, lead: 'orgel', stab: 1, duty: .5, drums: 'k...h...s...h.h.', bass: '0 . 7 . 0 . 7 .', // draaiorgel, dezelfde melodie als in de filmpjes en het reuzenrad
+    chords: 'D D G A D Bm Em A G D Em A G Bm A D', mel: ['F#5 A5 . A5 B5 A5 F#5 D5', 'E5 F#5 . D5 A4 - - -', 'B4 D5 . G5 F#5 - E5 -', 'E5 C#5 E5 G5 A5 - - -', 'F#5 A5 . A5 D6 A5 F#5 D5', 'F#5 E5 D5 C#5 B4 - - -', 'E5 G5 . B5 A5 - G5 -', 'C#6 B5 A5 G5 E5 - - -', 'B5 - - A5 B5 - G5 -', 'A5 - - F#5 D5 - - -', 'G5 - - F#5 G5 - E5 -', 'E5 F#5 G5 E5 C#5 - A4 -', 'B5 - B5 C#6 D6 - B5 -', 'A5 F#5 . D5 B4 - D5 -', 'E5 G5 F#5 E5 A5 - C#6 -', 'D6 - A5 F#5 D5 - - -'] },
+  ending: { bpm: 108, lead: 'bel', duty: .5, drums: 'k...h...k...h.h.', bass: '0 . . 7 . . 12 .', // rustig, bij de toetsen
+    chords: 'F Dm A# C F Dm Gm C', mel: ['A5 - C6 - A5 F5 - -', 'D5 - F5 - A5 - - -', 'A#5 - A5 G5 F5 - D5 -', 'E5 - G5 - C6 - - -', 'A5 - C6 - F6 - C6 -', 'D6 - A5 - F5 - - -', 'G5 - A#5 - D6 - A#5 -', 'C6 - G5 - E5 - . .'] },
+  map: { bpm: 116, lead: 'tri', stab: 1, duty: .5, drums: 'k...h...s...h...', bass: '0 . 7 . 0 . 7 .', // onderweg, buiten de steden
+    chords: 'G D Em C G C D G', mel: ['D5 - B4 D5 G5 - F#5 E5', 'D5 - A4 - F#5 - D5 -', 'E5 - G5 - B5 A5 G5 -', 'E5 - C5 - E5 - - -', 'D5 - G5 - B5 - D6 -', 'C6 - B5 A5 G5 - E5 -', 'F#5 - A5 - D5 E5 F#5 -', 'G5 - - - G5 - . .'] },
   // Eigen muziek per stad: stad0 t/m stad9 (volgorde van STAD). len = achtsten per maat (6 = wals), lead: 'tri' zacht, 'bel' klokkenspel.
   stad0: { bpm: 126, duty: .25, drums: 'k...s.h.k.k.s...', bass: '0 . 7 . 0 . 7 5', chords: 'Dm C Dm Am Dm C Am Dm F C Gm Dm F C Am Dm', mel: ['D5 - D5 E5 F5 - D5 -', 'E5 - C5 - G4 - C5 -', 'D5 - D5 E5 F5 - A5 -', 'G5 F5 E5 - A4 - - -', 'D5 - D5 E5 F5 - D5 -', 'E5 F5 G5 - E5 - C5 -', 'A4 - C5 - E5 - G5 -', 'F5 - D5 - D5 - - .', 'A5 - A5 - F5 - A5 -', 'G5 - E5 - C5 - E5 -', 'D5 - G5 - A#5 - A5 G5', 'F5 - A5 - D5 - - -', 'A5 - C6 - A5 - F5 -', 'G5 - E5 - C5 D5 E5 -', 'E5 - C5 - A4 - C5 -', 'D5 - - - D5 - . .'] },
   stad1: { len: 6, bpm: 172, duty: .5, drums: 'k...h...h...', bass: '0 . 12 . 12 .', chords: 'C C G G G G C C F F C C D G C C', mel: ['E5 - G5 - E5 -', 'C5 - E5 - G5 -', 'F5 - D5 - B4 -', 'G4 - - - G4 -', 'D5 - F5 - D5 -', 'B4 - D5 - F5 -', 'E5 - C5 - E5 -', 'G5 - - - - -', 'A5 - A5 B5 C6 -', 'A5 - F5 - A5 -', 'G5 - E5 - G5 -', 'E5 - C5 - - -', 'F#5 - A5 - F#5 -', 'G5 - B5 - D6 -', 'C6 - G5 - E5 -', 'C5 - - - . .'] },
@@ -1771,6 +1771,7 @@ const Sound = (() => {
   }
   function lead(f, t, len) {
     if (cur.lead === 'bel') { for (const [k, v] of [[1, .26], [2, .09], [3.01, .05]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f * k; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + 1.1 / k); o.connect(g); g.connect(mg); o.start(t); o.stop(t + 1.2 / k); } return; }
+    if (cur.lead === 'orgel') { for (const [k, v] of [[1, .13], [1.004, .07], [2, .065], [3, .026], [4.01, .028]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.setValueAtTime(v, t + Math.max(.02, len - .04)); g.gain.linearRampToValueAtTime(0, t + len + .02); o.connect(g); g.connect(mg); o.start(t); o.stop(t + len + .04); } hiss(t, .03, .03, 2500, mg); return; }
     if (cur.lead === 'tri') { tone(f, t, len, .3, 'tri', mg); tone(f, t + .19, len * .8, .07, 'tri', mg); return; }
     tone(f, t, len, .17, cur.duty, mg);
   }
@@ -1791,7 +1792,7 @@ const Sound = (() => {
         if (tok !== '-' && tok !== '.') { let l = 1; while (cur.m[e + l] === '-') l++; lead(hz(midi(tok) + shift), next, six * 2 * l * .92); }
         const b = cur.b[e % len]; if (b !== '.') tone(hz(36 + root + +b), next, six * 1.8, .32, 'tri', mg);
       }
-      tone(hz(60 + (cur.arp || 0) + root + tri[i % 4]), next, six * .8, .045, .125, mg);
+      if (cur.stab) { if (i % 4 === 2) for (const k of tri.slice(0, 3)) tone(hz(60 + (root + k) % 12), next, six * 1.3, .07, 'tri', mg); } else tone(hz(60 + (cur.arp || 0) + root + tri[i % 4]), next, six * .8, .045, .125, mg);
       const d = cur.drums[i % (len * 2)];
       if (d === 'k') tone(150, next, .1, .4, 'tri', mg, 40);
       if (d === 's') hiss(next, .12, .17, 1200, mg);
@@ -2450,7 +2451,7 @@ function tEind() {
 }
 
 /* ---------- start ---------- */
-const titleBtn = () => { $('bStart').textContent = S.me ? 'Verder spelen' : 'Start'; }; // de welkomstpagina is altijd alleen in het Nederlands
+const titleBtn = () => { $('bStart').textContent = 'START'; }; // de welkomstpagina is altijd alleen in het Nederlands
 // Muziek op het beginscherm. Mag de telefoon nog geen geluid maken zonder tik, dan begint de muziek bij de eerste tik op het scherm.
 if (S.volOud) { if (!S.vol) S.vol = S.volOud; delete S.volOud; } // van een oude muziekknop
 for (const n of ['pointerdown', 'pointerup', 'touchend', 'click']) document.addEventListener(n, () => { if (mode === 'title' && !Sound.aan()) Sound.init(); }); // bij een vinger mag geluid pas als je loslaat
