@@ -946,7 +946,9 @@ function wegen(g, x0, y0, x1, y1) { // alleen wat bij dit blok hoort
   g.restore();
 }
 // in een stad lopen de kades kaarsrecht: daar telt de tegel zelf, buiten de stad de zachte oever
-const nat = (x, y) => { if (x < TT || y < TT || x > (WW - 1) * TT || y > (WH - 1) * TT) return true; const i = at(Math.floor(x / TT), Math.floor(y / TT)); return (vaart0[i] ? kind[i] === 0 : veldAt(LAAG.land, x, y) < ISO) && !isBrug(x, y); };
+// land dat aan een steiger of brug grenst is altijd droog, anders blijf je daar steken op de zachte oever
+const aanBrug = i => kind[i] !== 0 && (kind[i - 1] === 4 || kind[i + 1] === 4 || kind[i - WW] === 4 || kind[i + WW] === 4);
+const nat = (x, y) => { if (x < TT || y < TT || x > (WW - 1) * TT || y > (WH - 1) * TT) return true; const i = at(Math.floor(x / TT), Math.floor(y / TT)); return !aanBrug(i) && (vaart0[i] ? kind[i] === 0 : veldAt(LAAG.land, x, y) < ISO) && !isBrug(x, y); };
 
 /* ---------- grachten: rechte kademuren van baksteen, stenen bruggen en boten langs de kade ---------- */
 const GR = { water: '#4b9db4', diep: '#3b879f', licht: '#8fcbd8', muur: '#a8604a', voeg: '#8a4a39', steen: '#e9dfcb', rand: '#b7a88c', hek: '#2f5d4c' };
