@@ -952,7 +952,7 @@ function grachten(g, tegel) {
   // boten
   for (const o of LIGT) { g.save(); g.translate(o.x, o.y); (o.woon ? woonboot : sloep)(g, o.k); g.restore(); }
   // bruggen: klinkers, stoepranden en een groen hek met witte knoppen
-  const brug = (x, y) => inWorld(x, y) && vaart0[at(x, y)] && kind[at(x, y)] === 4;
+  const brug = (x, y) => inWorld(x, y) && vaart0[at(x, y)] === 1 && kind[at(x, y)] === 4;
   tegel((x, y, i, X, Y) => { if (!brug(x, y) || brug(x - 1, y) || brug(x, y - 1)) return; let n = 1, m = 1; while (brug(x + n, y)) n++; while (brug(x, y + m)) m++; const w = n * TT, h = m * TT, op = (isGr(x - 1, y) || isGr(x + n, y)); g.save(); g.lineCap = 'butt';
     R(g, 'rgba(30,80,100,.35)', op ? X - 7 : X, op ? Y + 27 : Y + h, op ? w + 14 : w, op ? h - 36 : 30);
     if (!op) { R(g, N.muur, X, Y + h, w, 24); g.fillStyle = '#2f6f86'; g.beginPath(); g.ellipse(X + w / 2, Y + h + 25, w / 2 - 20, 17, 0, Math.PI, TAU); g.fill(); g.strokeStyle = N.steen; g.lineWidth = 4; g.beginPath(); g.ellipse(X + w / 2, Y + h + 24, w / 2 - 20, 17, 0, Math.PI, TAU); g.stroke(); }
@@ -987,10 +987,10 @@ function grond(cx, cy, S) {
   lijn(LAAG.plein, 9, '#a08a70'); g.save(); contour(g, LAAG.plein, X0, Y0, X1, Y1); tegel((x, y, i, X, Y) => { if (city[i] && kind[i] === 3 && [-1, 0, 1].every(a => [-1, 0, 1].every(b => inWorld(x + a, y + b) && city[at(x + a, y + b)])) && [-1, 0, 1].some(a => [-1, 0, 1].some(b => isGr(x + a, y + b) || (inWorld(x + a, y + b) && kind[at(x + a, y + b)] === 6)))) g.rect(X, Y, TT + .5, TT + .5); }); g.clip();
   tegel((x, y, i, X, Y) => { let r = city[i]; if (!r) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) r = r || (inWorld(x + a, y + b) ? city[at(x + a, y + b)] : 0); if (!r) return; const st = STAD[r - 1].st; R(g, st, X, Y, TT + .6, TT + .6); const d = shade(st, -.13), l = shade(st, .22); for (let b = 0; b < 3; b++) for (let a = -1; a < 2; a++) { const bx = X + a * 24 + (((y * 3 + b) % 2) ? 12 : 0), by = Y + b * 16, h = hash(bx, by, 3); RR(g, h < .16 ? l : h > .86 ? d : null, bx + 1, by + 1, 22, 14, 3, d, 1.5); } });
   g.restore(); ijsbaan(g, tegel);
-  // houten bruggen buiten de grachten
-  tegel((x, y, i, X, Y) => { if (kind[i] !== 4 || vaart0[i]) return; const st = city[i], w = (a, b) => inWorld(x + a, y + b) && kind[at(x + a, y + b)] === 0, ver = w(-1, 0) || w(1, 0) || (inWorld(x, y - 1) && kind[at(x, y - 1)] !== 0 && kind[at(x, y + 1)] !== 0); R(g, st ? '#c9a184' : '#c98f5c', X - .5, Y - .5, TT + 1, TT + 1); for (let a = 0; a < 4; a++) ver ? L(g, st ? '#b18a6e' : '#a9713f', X, Y + 6 + a * 12, X + TT, Y + 6 + a * 12, 2.4) : L(g, st ? '#b18a6e' : '#a9713f', X + 6 + a * 12, Y, X + 6 + a * 12, Y + TT, 2.4); });
-  tegel((x, y, i, X, Y) => { if (kind[i] !== 4 || vaart0[i]) return; const rail = '#fff6e3', k = '#7a4f30'; for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) if (inWorld(x + a, y + b) && kind[at(x + a, y + b)] === 0) { if (a) { const X2 = X + (a > 0 ? TT - 2 : 2); L(g, k, X2, Y, X2, Y + TT, 8); L(g, rail, X2, Y, X2, Y + TT, 4); } else { const Y2 = Y + (b > 0 ? TT - 2 : 2); L(g, k, X, Y2, X + TT, Y2, 8); L(g, rail, X, Y2, X + TT, Y2, 4); } } });
   grachten(g, tegel);
+  // bruggen buiten de grachten, ook de Erasmusbrug
+  tegel((x, y, i, X, Y) => { if (kind[i] !== 4 || vaart0[i] === 1) return; const st = city[i], w = (a, b) => inWorld(x + a, y + b) && kind[at(x + a, y + b)] === 0, ver = w(-1, 0) || w(1, 0) || (inWorld(x, y - 1) && kind[at(x, y - 1)] !== 0 && kind[at(x, y + 1)] !== 0); R(g, st ? '#c9a184' : '#c98f5c', X - .5, Y - .5, TT + 1, TT + 1); for (let a = 0; a < 4; a++) ver ? L(g, st ? '#b18a6e' : '#a9713f', X, Y + 6 + a * 12, X + TT, Y + 6 + a * 12, 2.4) : L(g, st ? '#b18a6e' : '#a9713f', X + 6 + a * 12, Y, X + 6 + a * 12, Y + TT, 2.4); });
+  tegel((x, y, i, X, Y) => { if (kind[i] !== 4 || vaart0[i] === 1) return; const rail = '#fff6e3', k = '#7a4f30'; for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) if (inWorld(x + a, y + b) && kind[at(x + a, y + b)] === 0) { if (a) { const X2 = X + (a > 0 ? TT - 2 : 2); L(g, k, X2, Y, X2, Y + TT, 8); L(g, rail, X2, Y, X2, Y + TT, 4); } else { const Y2 = Y + (b > 0 ? TT - 2 : 2); L(g, k, X, Y2, X + TT, Y2, 8); L(g, rail, X, Y2, X + TT, Y2, 4); } } });
   return c;
 }
 
