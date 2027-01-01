@@ -2167,6 +2167,16 @@ const Sound = (() => {
     for (let i = 1; i < n; i++) { re[i] = Math.sin(2 * Math.PI * i * d) / (i * Math.PI) * 2; im[i] = (1 - Math.cos(2 * Math.PI * i * d)) / (i * Math.PI) * 2; }
     return ac.createPeriodicWave(re, im);
   })());
+  // iPhone en iPad: met de stille stand aan hoor je Web Audio niet. Wie op Luister tikt wil geluid, dus vragen we dan om gewoon afspelen.
+  // Vanaf iOS 17 kan dat met audioSession; daarvoor helpt het om een stil geluidje in een <audio> te laten lopen.
+  let hard = false, stilte = null;
+  function hoorbaar() {
+    if (hard) { if (stilte && stilte.paused) stilte.play().catch(() => {}); return; } hard = true;
+    if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; } catch (e) {} return; }
+    if (!(/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))) return;
+    const n = 4000, d = new DataView(new ArrayBuffer(44 + n)), t = (p, s) => { for (let i = 0; i < 4; i++) d.setUint8(p + i, s.charCodeAt(i)); }; t(0, 'RIFF'); d.setUint32(4, 36 + n, true); t(8, 'WAVE'); t(12, 'fmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); t(36, 'data'); d.setUint32(40, n, true); for (let i = 0; i < n; i++) d.setUint8(44 + i, 128);
+    stilte = document.createElement('audio'); stilte.loop = true; stilte.setAttribute('playsinline', ''); stilte.src = URL.createObjectURL(new Blob([d.buffer], { type: 'audio/wav' })); stilte.play().catch(() => {});
+  }
   function init() {
     if (ac) { if (ac.state !== 'running') ac.resume().catch(() => {}); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -2250,7 +2260,8 @@ const Sound = (() => {
     volume(v) { vol = v / 100; if (mg) mg.gain.setTargetAtTime(level(), ac.currentTime, .02); },
     sfx(on) { sfxOn = on; if (sg) sg.gain.value = on ? .7 : 0; },
     duck(on) { if (mg) mg.gain.setTargetAtTime(level() * (on ? .2 : 1), ac.currentTime, .1); },
-    sleep(on) { if (ac) (on ? ac.suspend() : ac.resume()).catch(() => {}); }
+    hoorbaar,
+    sleep(on) { if (on && stilte) stilte.pause(); if (ac) (on ? ac.suspend() : ac.resume()).catch(() => {}); }
   };
 })();
 
@@ -2387,7 +2398,7 @@ const zinnen = t => { for (const n of [naam(), name()]) t = t.split(', ' + n).jo
 const band = (wie, l) => { const k = l + '-' + wie; if (!banden.has(k)) { banden.set(k, stemHalen(k).catch(e => { banden.delete(k); throw e; })); if (banden.size > 8) banden.delete(banden.keys().next().value); } return banden.get(k); };
 // deel = [wie, zin]
 async function say(delen, l) {
-  hush(); Sound.init(); const ik = beurt, lijst = delen.map(([w, z]) => { const p = STEM[l] && STEM[l][w] && STEM[l][w][sleutel(z)]; return p && [w, p]; }).filter(Boolean); if (!lijst.length) return; Sound.duck(true);
+  hush(); Sound.hoorbaar(); Sound.init(); const ik = beurt, lijst = delen.map(([w, z]) => { const p = STEM[l] && STEM[l][w] && STEM[l][w][sleutel(z)]; return p && [w, p]; }).filter(Boolean); if (!lijst.length) return; Sound.duck(true);
   try {
     const pak = async ([w, [a, n]]) => Sound.speel((await band(w, l)).slice(a, a + n)); let k = pak(lijst[0]);
     for (let i = 0; i < lijst.length; i++) { const s = await k; if (ik !== beurt) return; k = lijst[i + 1] && pak(lijst[i + 1]); if (k) k.catch(() => {}); if (s) await s.start(); if (ik !== beurt) return; }
