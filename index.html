@@ -2195,7 +2195,7 @@ const Sound = (() => {
 
 </script>
 <script>
-// Het certificaat van het proefexamen: een staande foto van 1080 x 1920, past precies in een Instagram-verhaal. Twee stijlen om uit te kiezen.
+// Het certificaat van het proefexamen, in twee stijlen en twee maten: gewoon (1080 x 1350, voor een bericht) en verhaal (1080 x 1920).
 const MAAND = 'januari februari maart april mei juni juli augustus september oktober november december'.split(' '), duur = s => s < 60 ? s + ' sec' : `${s / 60 | 0} min${s % 60 ? ' ' + s % 60 + ' sec' : ''}`;
 // Letters: Pacifico = zwierig, Baloo 2 = rond en vrolijk, Mali = ook Thaise namen
 const LZ = "Pacifico,Mali,'Comic Relief',cursive", LB = "'Baloo 2',Mali,'Comic Relief',sans-serif";
@@ -2210,7 +2210,7 @@ function stempelRood(doel, x, y) {
 }
 const hulp = g => { const maat = (t, f, n, max, w) => { do g.font = `${w} ${n}px ${f}`; while (g.measureText(t).width > max && (n -= 2) > 24); };
   return { tekst: (t, x, y, f, n, col, max, rand, dik = 0, w = 800) => { maat(t, f, n, max, w); if (rand) { g.strokeStyle = rand; g.lineWidth = dik; g.strokeText(t, x, y); } g.fillStyle = col; g.fillText(t, x, y); }, op: (x, y, z, f, r = 0) => { g.save(); g.translate(x, y); g.rotate(r); g.scale(z, z); f(); g.restore(); } }; };
-const nieuwBlad = () => { const c = mk(1080, 1920), g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round'; g.textAlign = 'center'; return [c, g, hulp(g)]; };
+const nieuwBlad = (h = 1920) => { const c = mk(1080, h), g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round'; g.textAlign = 'center'; return [c, g, hulp(g)]; };
 const datum = k => { const d = new Date(k.d); return `${d.getDate()} ${MAAND[d.getMonth()]} ${d.getFullYear()}`; };
 const held = (g, op, x, y, z, extra) => op(x, y, z, () => { E(g, 'rgba(60,50,80,.2)', 2, 1, 26, 6); dier(g, { ...S.me, hand: 0, hat: 'student', rug: S.me.rug === 'ballon' ? 0 : S.me.rug, ...extra }, .2, 0, { wave: 1 }); });
 const NOOT = 'Oefenexamen in een spel, geen officieel diploma';
@@ -2219,11 +2219,19 @@ const getint = (g, col, x, y, w, h, f) => { const c = mk(w, h), a = c.getContext
 function stempel2(doel, x, y, q, z = .95, rot = -.2, papier = '#fffaf0') { const c = mk(320, 320), g = c.getContext('2d'); g.save(); stempelRood(g, 150, 150); g.restore(); g.globalCompositeOperation = 'source-atop'; const d = g.getImageData(0, 0, 320, 320), n = parseInt(q.slice(1), 16), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { const licht = a[i + 1] > 190; if (licht) a[i + 3] = 0; else { a[i] = n >> 16; a[i + 1] = n >> 8 & 255; a[i + 2] = n & 255; } } g.putImageData(d, 0, 0); doel.save(); doel.translate(x, y); doel.rotate(rot + .2); doel.scale(z, z); doel.drawImage(c, -150, -150); doel.restore(); }
 
 /* 2. Delfts blauw */
-function delfts(k) {
-  const [c, g, { tekst, op }] = nieuwBlad(), B1 = '#2b54b0', B2 = '#6f93db', M = 540; R(g, '#dfe9f8', 0, 0, 1080, 1920);
+function delfts(k, kort) {
+  const H0 = kort ? 1350 : 1920, [c, g, { tekst, op }] = nieuwBlad(H0), B1 = '#2b54b0', B2 = '#6f93db', M = 540; R(g, '#dfe9f8', 0, 0, 1080, H0);
   const T1 = 120, teg = (x, y, i) => { R(g, '#fbfdff', x + 2, y + 2, T1 - 4, T1 - 4); g.save(); g.beginPath(); g.rect(x + 2, y + 2, T1 - 4, T1 - 4); g.clip(); for (const [a, b] of [[0, 0], [T1, 0], [0, T1], [T1, T1]]) { E(g, B1, x + a, y + b, 24); E(g, '#fbfdff', x + a, y + b, 17); E(g, B1, x + a, y + b, 9); } const m = i % 5; op(x + T1 / 2, y + T1 / 2, 1, () => { if (m === 0) { L(g, B1, 0, 32, 0, -4, 4); P(g, B2, [[-15, -26], [-7, -15], [0, -30], [7, -15], [15, -26], [13, -4], [0, 4], [-13, -4]], B1, 3); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, 28); g.quadraticCurveTo(s * 22, 20, s * 20, -2); g.quadraticCurveTo(s * 6, 8, 0, 28); g.fillStyle = B2; g.fill(); g.strokeStyle = B1; g.lineWidth = 2.5; g.stroke(); } } else if (m === 1) hartje(g, B1, 0, 2, 20); else if (m === 2) getint(g, B1, -50, -52, 100, 100, a => { a.translate(47, 92); a.scale(.42, .42); molen(a); wieken(a, .5); }); else if (m === 3) { E(g, B1, 0, 3, 14, 11); for (const [a, b] of [[-17, -10], [-7, -20], [7, -20], [17, -10]]) E(g, B1, a, b, 6, 7.5); } else getint(g, B1, -50, -50, 100, 100, a => { a.translate(50, 78); a.scale(.55, .55); boot(a); }); }); g.restore(); };
-  let i = 0; for (let y = 0; y < 16; y++) for (let x = 0; x < 9; x++) if (x < 1 || x > 7 || y < 1 || y > 14) teg(x * T1, y * T1, x * 2 + y * 3 + i++ % 2);
-  RR(g, '#fbfdff', 100, 100, 880, 1720, 40, B1, 10); RR(g, null, 124, 124, 832, 1672, 26, B2, 4); for (const [x, y, a] of [[124, 124, 0], [956, 124, 1], [956, 1796, 2], [124, 1796, 3]]) op(x, y, 1, () => { g.strokeStyle = B1; g.lineWidth = 6; for (const r of [70, 46]) { g.beginPath(); g.arc(0, 0, r, 0, 1.571); g.stroke(); } bloem(g, B2, 26, 26, 11, '#fff'); }, a * 1.571);
+  const rijen0 = kort ? 11 : 16; g.save(); g.scale(1, H0 / rijen0 / T1); let i = 0; for (let y = 0; y < rijen0; y++) for (let x = 0; x < 9; x++) if (x < 1 || x > 7 || y < 1 || y > rijen0 - 2) teg(x * T1, y * T1, x * 2 + y * 3 + i++ % 2); g.restore();
+  RR(g, '#fbfdff', 100, 100, 880, H0 - 200, 40, B1, 10); RR(g, null, 124, 124, 832, H0 - 248, 26, B2, 4); for (const [x, y, a] of [[124, 124, 0], [956, 124, 1], [956, H0 - 124, 2], [124, H0 - 124, 3]]) op(x, y, 1, () => { g.strokeStyle = B1; g.lineWidth = 6; for (const r of [70, 46]) { g.beginPath(); g.arc(0, 0, r, 0, 1.571); g.stroke(); } bloem(g, B2, 26, 26, 11, '#fff'); }, a * 1.571);
+  if (kort) {
+    tekst('Koninkrijk der Dieren', M, 214, LB, 52, B1, 560); tekst('Certificaat', M, 352, LZ, 122, B1, 720, 0, 0, 400); tekst('Geslaagd voor het KNM-proefexamen', M, 420, LB, 40, B2, 720, 0, 0, 600);
+    const X0 = 352, Y0 = 648; E(g, B1, X0, Y0, 196, 184); E(g, '#fbfdff', X0, Y0, 187, 175); g.save(); g.beginPath(); g.ellipse(X0, Y0, 177, 165, 0, 0, TAU); g.clip(); const l = g.createLinearGradient(0, 480, 0, 790); l.addColorStop(0, '#a9c3f0'); l.addColorStop(1, '#f3f8ff'); g.fillStyle = l; g.fillRect(150, 460, 400, 380); getint(g, B1, 150, 460, 400, 380, a => { a.save(); a.translate(82, 300); a.scale(1.15, 1.15); molen(a); wieken(a, .4); a.restore(); a.save(); a.translate(325, 300); a.scale(.85, .85); huis(a, 92, 130, BR[1], 1, 2); a.restore(); E(a, '#6fbf62', 200, 372, 260, 90); }); g.restore();
+    held(g, op, X0 - 4, 806, 2.9);
+    for (const [y, a, b] of [[486, `${k.n} van ${k.N}`, 'vragen goed'], [650, duur(k.s), 'tijd']]) { RR(g, B1, 590, y, 336, 146, 28); RR(g, null, 601, y + 11, 314, 124, 20, '#a9c3f0', 3); tekst(a, 758, y + 74, LB, 60, '#fff', 284); tekst(b, 758, y + 119, LB, 34, '#d5e2fa', 280, 0, 0, 600); }
+    tekst(k.naam, M, 930, LZ, 104, B1, 700, 0, 0, 400); L(g, B2, 260, 966, 820, 966, 4); E(g, B1, M, 966, 9);
+    tekst(datum(k), 360, 1032, LB, 38, B1, 380, 0, 0, 600); tekst('Professor Uil', 360, 1096, LZ, 50, B1, 360, 0, 0, 400); L(g, B2, 220, 1115, 500, 1115, 4); tekst('examenmeester', 360, 1148, LB, 30, B2, 360, 0, 0, 600); stempel2(g, 764, 1068, '#e8702a', .78); tekst(NOOT, M, 1206, LB, 26, B2, 620, 0, 0, 600); return c;
+  }
   tekst('Koninkrijk der Dieren', M, 252, LB, 62, B1, 640); for (const s of [-1, 1]) { g.strokeStyle = B2; g.lineWidth = 6; g.beginPath(); g.moveTo(M + s * 60, 292); g.bezierCurveTo(M + s * 160, 262, M + s * 190, 322, M + s * 290, 292); g.stroke(); E(g, B1, M + s * 300, 291, 8); } hartje(g, B1, M, 290, 18);
   tekst('Certificaat', M, 440, LZ, 138, B1, 720, 0, 0, 400); tekst('Geslaagd voor het KNM-proefexamen', M, 520, LB, 42, B2, 720, 0, 0, 600);
   E(g, B1, M, 790, 262, 222); E(g, '#fbfdff', M, 790, 252, 212); g.save(); g.beginPath(); g.ellipse(M, 790, 240, 200, 0, 0, TAU); g.clip(); const l = g.createLinearGradient(0, 590, 0, 960); l.addColorStop(0, '#a9c3f0'); l.addColorStop(1, '#f3f8ff'); g.fillStyle = l; g.fillRect(280, 580, 520, 420); getint(g, B1, 280, 580, 520, 420, a => { a.save(); a.translate(95, 330); a.scale(1.35, 1.35); molen(a); wieken(a, .4); a.restore(); a.save(); a.translate(440, 335); a.scale(1.05, 1.05); huis(a, 92, 130, BR[1], 1, 2); a.restore(); E(a, '#6fbf62', 260, 420, 330, 105); }); g.restore(); for (let j = 0; j < 28; j++) { const a = j * TAU / 28; E(g, B2, M + Math.cos(a) * 278, 790 + Math.sin(a) * 238, 7); }
@@ -2233,27 +2241,30 @@ function delfts(k) {
 }
 
 /* 3. Ansichtkaart */
-function kaartpost(k) {
-  const [c, g, { tekst, op }] = nieuwBlad(), M = 540, I = '#5a4038'; R(g, '#7fc3c0', 0, 0, 1080, 1920); for (let y = 0; y < 34; y++) for (let x = 0; x < 20; x++) E(g, 'rgba(255,255,255,.2)', x * 60 + (y % 2) * 30, y * 60, 9);
-  g.save(); g.shadowColor = 'rgba(40,60,60,.4)'; g.shadowBlur = 30; g.shadowOffsetY = 14; RR(g, '#fdf3dc', 56, 200, 968, 1560, 26); g.restore(); g.save(); g.beginPath(); g.roundRect(56, 200, 968, 1560, 26); g.clip(); for (let i = 0; i < 64; i++) { const a = -1600 + i * 44, q = ['#e5484d', '#fdf3dc', '#3f7fd0', '#fdf3dc'][i % 4]; P(g, q, [[a, 1800], [a + 44, 1800], [a + 1644, 200], [a + 1600, 200]]); } g.restore(); RR(g, '#fdf3dc', 88, 232, 904, 1496, 14);
-  tekst('Koninkrijk der Dieren', M, 142, LB, 88, '#fff', 940, '#3d7f7c', 22);
+function kaartpost(k, kort) {
+  const H0 = kort ? 1350 : 1920, D = kort ? -256 : 0, [c, g, { tekst, op }] = nieuwBlad(H0), M = 540, I = '#5a4038', KY = kort ? 138 : 200, KH = kort ? 1120 : 1560; R(g, '#7fc3c0', 0, 0, 1080, H0); for (let y = 0; y < 34; y++) for (let x = 0; x < 20; x++) E(g, 'rgba(255,255,255,.2)', x * 60 + (y % 2) * 30, y * 60, 9);
+  g.save(); g.shadowColor = 'rgba(40,60,60,.4)'; g.shadowBlur = 30; g.shadowOffsetY = 14; RR(g, '#fdf3dc', 56, KY, 968, KH, 26); g.restore(); g.save(); g.beginPath(); g.roundRect(56, KY, 968, KH, 26); g.clip(); if (kort) g.translate(0, -100); for (let i = 0; i < 64; i++) { const a = -1600 + i * 44, q = ['#e5484d', '#fdf3dc', '#3f7fd0', '#fdf3dc'][i % 4]; P(g, q, [[a, 1800], [a + 44, 1800], [a + 1644, 200], [a + 1600, 200]]); } g.restore(); RR(g, '#fdf3dc', 88, KY + 32, 904, KH - 64, 14);
+  tekst('Koninkrijk der Dieren', M, kort ? 102 : 142, LB, kort ? 78 : 88, '#fff', 940, '#3d7f7c', 22);
   // plaatje bovenaan
-  g.save(); g.beginPath(); g.roundRect(116, 260, 848, 640, 16); g.clip(); const l = g.createLinearGradient(0, 260, 0, 800); l.addColorStop(0, '#ffb27d'); l.addColorStop(.6, '#ffe0a8'); l.addColorStop(1, '#fff2cf'); g.fillStyle = l; g.fillRect(116, 260, 848, 640); E(g, '#fff4c4', 760, 470, 82); E(g, 'rgba(255,244,196,.4)', 760, 470, 118);
-  [[205, 1], [330, 7], [880, 9]].forEach(([x, i]) => op(x, 776, .95, () => gebouw(g, i))); op(660, 778, 1.1, () => { molen(g); wieken(g, .5); }); R(g, '#57b3cf', 116, 772, 848, 140); for (let i = 0; i < 16; i++) L(g, 'rgba(255,255,255,.55)', 130 + hash(i) * 780, 796 + hash(i, 1) * 90, 165 + hash(i) * 780, 796 + hash(i, 1) * 90, 4); op(815, 872, .8, () => boot(g, '#e5484d')); P(g, '#c98f5c', [[340, 846], [700, 846], [740, 900], [300, 900]], '#7a4f30', 4); g.restore(); RR(g, null, 116, 260, 848, 640, 16, '#fff', 10);
-  held(g, op, 520, 884, 3.7);
-  g.save(); g.translate(300, 350); g.rotate(-.05); tekst('Groeten uit', -20, 0, LZ, 52, '#fff', 320, '#c2502e', 11, 400); tekst('Nederland!', 10, 62, LZ, 66, '#fff', 340, '#c2502e', 13, 400); g.restore();
+  g.save(); g.beginPath(); kort ? g.roundRect(116, 198, 848, 446, 16) : g.roundRect(116, 260, 848, 640, 16); g.clip(); g.translate(0, D); const l = g.createLinearGradient(0, 260, 0, 800); l.addColorStop(0, '#ffb27d'); l.addColorStop(.6, '#ffe0a8'); l.addColorStop(1, '#fff2cf'); g.fillStyle = l; g.fillRect(116, 260, 848, 640); E(g, '#fff4c4', 760, 470, 82); E(g, 'rgba(255,244,196,.4)', 760, 470, 118);
+  [[205, 1], [330, 7], [880, 9]].forEach(([x, i]) => op(x, 776, .95, () => gebouw(g, i))); op(660, 778, 1.1, () => { molen(g); wieken(g, .5); }); R(g, '#57b3cf', 116, 772, 848, 140); for (let i = 0; i < 16; i++) L(g, 'rgba(255,255,255,.55)', 130 + hash(i) * 780, 796 + hash(i, 1) * 90, 165 + hash(i) * 780, 796 + hash(i, 1) * 90, 4); op(815, 872, .8, () => boot(g, '#e5484d')); P(g, '#c98f5c', [[340, 846], [700, 846], [740, 900], [300, 900]], '#7a4f30', 4); g.restore(); RR(g, null, 116, kort ? 198 : 260, 848, kort ? 446 : 640, 16, '#fff', 10);
+  held(g, op, 520, 884 + D, kort ? 3.2 : 3.7);
+  g.save(); g.translate(300, kort ? 268 : 350); if (kort) g.scale(.88, .88); g.rotate(-.05); tekst('Groeten uit', -20, 0, LZ, 52, '#fff', 320, '#c2502e', 11, 400); tekst('Nederland!', 10, 62, LZ, 66, '#fff', 340, '#c2502e', 13, 400); g.restore();
   // onderkant: links bericht, rechts postzegel
-  tekst('Certificaat', M, 1012, LZ, 104, '#c2502e', 700, 0, 0, 400); tekst(k.naam, M, 1116, LB, 88, I, 820); tekst('is geslaagd voor het KNM-proefexamen', M, 1172, LB, 40, '#8f7364', 800, 0, 0, 600); g.setLineDash([14, 12]); L(g, '#c9b28f', 596, 1226, 596, 1640, 4); g.setLineDash([]);
-  g.textAlign = 'left'; const rij = (y, ic, a, b, q) => { ic(178, y - 10); tekst(a, 236, y, LB, 58, q, 330); tekst(b, 238, y + 42, LB, 34, '#8f7364', 320, 0, 0, 600); L(g, '#e3d0ad', 136, y + 66, 560, y + 66, 3); }; rij(1290, (x, y) => { ster(g, '#e0a12a', x, y + 12, 40); ster(g, '#ffd24d', x, y + 12, 32); }, `${k.n} van ${k.N}`, 'vragen goed', '#2f8f6a'); rij(1420, (x, y) => { E(g, '#3a78bf', x, y + 10, 36); E(g, '#fff', x, y + 10, 27); L(g, '#3a78bf', x, y + 10, x, y - 8, 6); L(g, '#3a78bf', x, y + 10, x + 14, y + 16, 6); }, duur(k.s), 'zo snel klaar', '#3a78bf'); tekst(datum(k), 140, 1542, LB, 40, I, 420, 0, 0, 600); tekst('Professor Uil', 140, 1622, LZ, 54, '#3a5fa8', 400, 0, 0, 400); g.textAlign = 'center';
-  op(812, 1376, 1, () => { g.shadowColor = 'rgba(80,60,40,.35)'; g.shadowBlur = 12; g.shadowOffsetY = 5; R(g, '#fff', -118, -146, 236, 292); g.shadowColor = 'transparent'; for (let i = 0; i <= 8; i++) for (const y of [-146, 146]) E(g, '#fdf3dc', -118 + i * 29.5, y, 8.5); for (let i = 0; i <= 10; i++) for (const x of [-118, 118]) E(g, '#fdf3dc', x, -146 + i * 29.2, 8.5); R(g, '#f7a64a', -96, -124, 192, 248); g.save(); g.beginPath(); g.rect(-96, -124, 192, 248); g.clip(); for (let i = 0; i < 12; i++) P(g, 'rgba(255,255,255,.18)', [[0, 20], [Math.cos(i * .524) * 260, 20 + Math.sin(i * .524) * 260], [Math.cos(i * .524 + .26) * 260, 20 + Math.sin(i * .524 + .26) * 260]]); g.translate(-6, 150); g.scale(3.4, 3.4); dier(g, { ...S.me, hand: 0, hat: 'kroon', rug: 0 }, .2); g.restore(); tekst('NEDERLAND', 0, 112, LB, 27, '#fff', 180, '#a85a12', 6); tekst(String(k.n), -68, -88, LB, 38, '#fff', 60, '#a85a12', 7); }, .05);
-  stempel2(g, 712, 1546, '#c62f3f', 1.02, -.3); g.strokeStyle = 'rgba(198,47,63,.75)'; g.lineWidth = 5; for (let i = 0; i < 4; i++) { g.beginPath(); for (let x = 842; x <= 968; x += 6) { const y = 1562 + i * 22 + Math.sin(x / 13) * 6; x === 842 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); } tekst(NOOT, M, 1834, LB, 34, '#fff', 920, '#3d7f7c', 10, 600); return c;
+  if (kort) {
+    tekst('Certificaat', M, 740, LZ, 88, '#c2502e', 700, 0, 0, 400); tekst(k.naam, M, 820, LB, 76, I, 820); tekst('is geslaagd voor het KNM-proefexamen', M, 884, LB, 38, '#8f7364', 800, 0, 0, 600); g.setLineDash([14, 12]); L(g, '#c9b28f', 590, 918, 590, 1204, 4); g.setLineDash([]); g.textAlign = 'left';
+    const rij = (y, a, b, q) => { tekst(a, 226, y, LB, 54, q, 340); tekst(b, 228, y + 36, LB, 30, '#8f7364', 320, 0, 0, 600); L(g, '#e3d0ad', 136, y + 54, 556, y + 54, 3); }; ster(g, '#e0a12a', 174, 964, 36); ster(g, '#ffd24d', 174, 964, 29); rij(968, `${k.n} van ${k.N}`, 'vragen goed', '#2f8f6a'); E(g, '#3a78bf', 174, 1074, 33); E(g, '#fff', 174, 1074, 25); L(g, '#3a78bf', 174, 1074, 174, 1058, 6); L(g, '#3a78bf', 174, 1074, 187, 1080, 6); rij(1078, duur(k.s), 'zo snel klaar', '#3a78bf'); tekst(datum(k), 140, 1186, LB, 38, I, 420, 0, 0, 600); g.textAlign = 'center';
+  } else { tekst('Certificaat', M, 1012, LZ, 104, '#c2502e', 700, 0, 0, 400); tekst(k.naam, M, 1116, LB, 88, I, 820); tekst('is geslaagd voor het KNM-proefexamen', M, 1172, LB, 40, '#8f7364', 800, 0, 0, 600); g.setLineDash([14, 12]); L(g, '#c9b28f', 596, 1226, 596, 1640, 4); g.setLineDash([]);
+  g.textAlign = 'left'; const rij = (y, ic, a, b, q) => { ic(178, y - 10); tekst(a, 236, y, LB, 58, q, 330); tekst(b, 238, y + 42, LB, 34, '#8f7364', 320, 0, 0, 600); L(g, '#e3d0ad', 136, y + 66, 560, y + 66, 3); }; rij(1290, (x, y) => { ster(g, '#e0a12a', x, y + 12, 40); ster(g, '#ffd24d', x, y + 12, 32); }, `${k.n} van ${k.N}`, 'vragen goed', '#2f8f6a'); rij(1420, (x, y) => { E(g, '#3a78bf', x, y + 10, 36); E(g, '#fff', x, y + 10, 27); L(g, '#3a78bf', x, y + 10, x, y - 8, 6); L(g, '#3a78bf', x, y + 10, x + 14, y + 16, 6); }, duur(k.s), 'zo snel klaar', '#3a78bf'); tekst(datum(k), 140, 1542, LB, 40, I, 420, 0, 0, 600); tekst('Professor Uil', 140, 1622, LZ, 54, '#3a5fa8', 400, 0, 0, 400); g.textAlign = 'center'; }
+  op(kort ? 866 : 812, kort ? 1046 : 1376, kort ? .84 : 1, () => { g.shadowColor = 'rgba(80,60,40,.35)'; g.shadowBlur = 12; g.shadowOffsetY = 5; R(g, '#fff', -118, -146, 236, 292); g.shadowColor = 'transparent'; for (let i = 0; i <= 8; i++) for (const y of [-146, 146]) E(g, '#fdf3dc', -118 + i * 29.5, y, 8.5); for (let i = 0; i <= 10; i++) for (const x of [-118, 118]) E(g, '#fdf3dc', x, -146 + i * 29.2, 8.5); R(g, '#f7a64a', -96, -124, 192, 248); g.save(); g.beginPath(); g.rect(-96, -124, 192, 248); g.clip(); for (let i = 0; i < 12; i++) P(g, 'rgba(255,255,255,.18)', [[0, 20], [Math.cos(i * .524) * 260, 20 + Math.sin(i * .524) * 260], [Math.cos(i * .524 + .26) * 260, 20 + Math.sin(i * .524 + .26) * 260]]); g.translate(-6, 150); g.scale(3.4, 3.4); dier(g, { ...S.me, hand: 0, hat: 'kroon', rug: 0 }, .2); g.restore(); tekst('NEDERLAND', 0, 112, LB, 27, '#fff', 180, '#a85a12', 6); tekst(String(k.n), -68, -88, LB, 38, '#fff', 60, '#a85a12', 7); }, .05);
+  stempel2(g, kort ? 704 : 712, kort ? 1108 : 1546, '#c62f3f', kort ? .72 : 1.02, -.3); if (!kort) { g.strokeStyle = 'rgba(198,47,63,.75)'; g.lineWidth = 5; for (let i = 0; i < 4; i++) { g.beginPath(); for (let x = 842; x <= 968; x += 6) { const y = 1562 + i * 22 + Math.sin(x / 13) * 6; x === 842 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); } } tekst(NOOT, M, kort ? 1312 : 1834, LB, kort ? 30 : 34, '#fff', 920, '#3d7f7c', 10, 600); return c;
 }
 
 const CERTS = { delft: { n: 'Delfts blauw', en: 'Delft blue', f: delfts }, post: { n: 'Ansichtkaart', en: 'Postcard', f: kaartpost } };
 // k = { naam, n goed, N vragen, s seconden, d datum, proef = 1 voor een voorbeeld }
-async function certPlaat(k, stijl) {
+async function certPlaat(k, stijl, maat = 'verhaal') {
   if (document.fonts) await Promise.race([Promise.all(['70px Pacifico', "800 60px 'Baloo 2'", "600 40px 'Baloo 2'", '700 60px Mali'].map(f => document.fonts.load(f, k.naam + 'Certificaat 0123é').catch(() => {}))), new Promise(r => setTimeout(r, 4000))]);
-  const c = CERTS[stijl].f(k); if (k.proef) { const g = c.getContext('2d'); g.save(); g.translate(150, 150); g.rotate(-Math.PI / 4); R(g, '#8a5cc7', -400, -46, 800, 92); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `800 56px ${LB}`; g.fillText('VOORBEELD', 0, 19); g.restore(); } return c;
+  const c = CERTS[stijl].f(k, maat === 'gewoon'); if (k.proef) { const g = c.getContext('2d'); g.save(); g.translate(150, 150); g.rotate(-Math.PI / 4); R(g, '#8a5cc7', -400, -46, 800, 92); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `800 56px ${LB}`; g.fillText('VOORBEELD', 0, 19); g.restore(); } return c;
 }
 
 </script>
@@ -2791,26 +2802,33 @@ function tQ() {
   $('xQ').onclick = () => { hush(); X = null; clearInterval(xT); show('page', false); naToets(); };
 }
 /* ---------- certificaat: kiezen, bekijken en bewaren (tekeningen staan in cert.js) ---------- */
-let certUrl = {}, certStijl = 'delft';
-// Tekent beide stijlen in el: twee kleine plaatjes om te kiezen en een groot plaatje. klaar(blob) wordt aangeroepen als de gekozen foto er is.
+let certUrl = {}, certStijl = 'delft', certMaat = 'gewoon';
+const fotoMis = [['Bewaren lukt hier niet', 'Saving does not work here'], ['Tik op de foto en maak een screenshot', 'Tap the photo and take a screenshot']];
+// Na het bewaren: alleen de knop zegt even "Bewaard!". Gaat het mis, dan komt er kort een melding in beeld.
+function bewaarKnop(b, geef) {
+  b.onclick = async () => {
+    Sound.fx('click'); const [filename, data] = geef(); try { const d = await opslaan; if (!d) return toast(...fotoMis); await d.save({ filename, data }); b.innerHTML = tw(['Bewaard!', 'Saved!']); setTimeout(() => { b.innerHTML = tw(['Bewaar de foto', 'Save the photo']); }, 2200); }
+    catch (e) { if (e && e.code === 'declined') return; e && e.code === 'rate_limited' ? toast(['Wacht even', 'Wait a moment'], ['Probeer het zo nog een keer', 'Try again in a moment']) : toast(...fotoMis); }
+  };
+}
+// Tekent beide stijlen in beide maten: kleine plaatjes om te kiezen en een groot plaatje. klaar(blob) wordt aangeroepen als de gekozen foto er is.
 function certKies(el, k, klaar) {
-  const blobs = {}; let ronde = 0; if (k.stijl && CERTS[k.stijl]) certStijl = k.stijl;
-  el.innerHTML = `<p style="margin-top:12px">${tw(['Kies je stijl', 'Choose your style'])}</p><div class="stijl">${Object.entries(CERTS).map(([s, x]) => `<button data-s="${s}"><img alt="">${tw([x.n, x.en])}</button>`).join('')}</div><img id="cI" alt="Certificaat"><p class="u" style="text-align:center">${tw(['Tik op de foto om hem groot te zien.', 'Tap the photo to see it full screen.'])}</p>`;
-  const toon = () => { el.querySelectorAll('.stijl button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === certStijl)); if (certUrl[certStijl] && blobs[certStijl]) $('cI').src = certUrl[certStijl]; klaar(blobs[certStijl] || null); };
-  el.querySelectorAll('.stijl button').forEach(b => b.onclick = () => { Sound.fx('click'); certStijl = k.stijl = b.dataset.s; if (S.cert && !k.proef) { S.cert.stijl = certStijl; keep(); } toon(); });
-  $('cI').onclick = () => { if (!blobs[certStijl]) return; const o = document.createElement('div'); o.id = 'cG'; o.innerHTML = '<img alt="Certificaat">'; o.firstChild.src = certUrl[certStijl]; o.onclick = () => o.remove(); document.body.append(o); };
-  const maak = async () => { const ik = ++ronde; for (const s in blobs) delete blobs[s]; toon(); for (const s of [certStijl, ...Object.keys(CERTS).filter(s => s !== certStijl)]) { const c = await certPlaat(k, s), b = await new Promise(r => c.toBlob(r, 'image/png')); if (ik !== ronde || !el.isConnected || !b) return; if (certUrl[s]) URL.revokeObjectURL(certUrl[s]); certUrl[s] = URL.createObjectURL(b); blobs[s] = b; el.querySelector(`[data-s=${s}] img`).src = certUrl[s]; toon(); } };
+  const blobs = {}; let ronde = 0; if (k.stijl && CERTS[k.stijl]) certStijl = k.stijl; const nu = () => certStijl + '-' + certMaat;
+  el.innerHTML = `<p style="margin-top:12px">${tw(['Kies je stijl', 'Choose your style'])}</p><div class="stijl" id="cS">${Object.entries(CERTS).map(([s, x]) => `<button data-s="${s}"><img alt="">${tw([x.n, x.en])}</button>`).join('')}</div><p style="margin-top:14px">${tw(['Kies de maat', 'Choose the size'])}</p><div class="stijl maat" id="cM">${Object.entries(MAAT).map(([m, x]) => `<button data-m="${m}"><img alt="">${tw([x.n, x.en])}</button>`).join('')}</div><img id="cI" alt="Certificaat"><p class="u" style="text-align:center">${tw(['Tik op de foto om hem groot te zien.', 'Tap the photo to see it full screen.'])}</p>`;
+  const plaat = (i, key) => { if (blobs[key]) i.src = certUrl[key]; }, toon = () => {
+    el.querySelectorAll('#cS button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.s === certStijl); plaat(b.firstChild, b.dataset.s + '-' + certMaat); b.firstChild.style.aspectRatio = MAAT[certMaat].w + '/' + MAAT[certMaat].h; }); el.querySelectorAll('#cM button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.m === certMaat); plaat(b.firstChild, certStijl + '-' + b.dataset.m); });
+    $('cI').style.aspectRatio = MAAT[certMaat].w + '/' + MAAT[certMaat].h; plaat($('cI'), nu()); klaar(blobs[nu()] || null); };
+  el.querySelectorAll('#cS button').forEach(b => b.onclick = () => { Sound.fx('click'); certStijl = k.stijl = b.dataset.s; if (S.cert && !k.proef) { S.cert.stijl = certStijl; keep(); } toon(); });
+  el.querySelectorAll('#cM button').forEach(b => b.onclick = () => { Sound.fx('click'); certMaat = b.dataset.m; toon(); });
+  $('cI').onclick = () => { if (!blobs[nu()]) return; const o = document.createElement('div'); o.id = 'cG'; o.innerHTML = '<img alt="Certificaat">'; o.firstChild.src = certUrl[nu()]; o.onclick = () => o.remove(); document.body.append(o); };
+  const maak = async () => { const ik = ++ronde; for (const s in blobs) delete blobs[s]; toon(); const lijst = Object.keys(CERTS).flatMap(s => Object.keys(MAAT).map(m => [s, m])).sort((a, b) => (b[0] === certStijl) + 2 * (b[1] === certMaat) - (a[0] === certStijl) - 2 * (a[1] === certMaat)); for (const [s, m] of lijst) { const key = s + '-' + m, c = await certPlaat(k, s, m), b = await new Promise(r => c.toBlob(r, 'image/png')); if (ik !== ronde || !el.isConnected || !b) return; if (certUrl[key]) URL.revokeObjectURL(certUrl[key]); certUrl[key] = URL.createObjectURL(b); blobs[key] = b; toon(); await new Promise(r => setTimeout(r, 20)); } };
   maak(); return maak;
 }
 function certBlok(el, k) {
-  let blob = null, wacht; el.innerHTML = `<div class="box card"><h3>${tw(['Je certificaat', 'Your certificate'])}</h3><label for="cN">${tw(['Naam op het certificaat', 'Name on the certificate'])}</label><input type="text" id="cN" maxlength="32" autocomplete="off"><div id="cK"></div><div class="row"><button class="go" id="cB" disabled>${tw(['Bewaar de foto', 'Save the photo'])}</button></div><p class="u" id="cM" style="margin-top:10px">${tw(['Deel de foto daarna in je Instagram-verhaal.', 'Then share the photo in your Instagram story.'])}</p></div>`;
+  let blob = null, wacht; el.innerHTML = `<div class="box card"><h3>${tw(['Je certificaat', 'Your certificate'])}</h3><label for="cN">${tw(['Naam op het certificaat', 'Name on the certificate'])}</label><input type="text" id="cN" maxlength="32" autocomplete="off"><div id="cK"></div><div class="row"><button class="go" id="cB" disabled>${tw(['Bewaar de foto', 'Save the photo'])}</button></div></div>`;
   const opnieuw2 = certKies($('cK'), k, b => { blob = b; $('cB').disabled = !b; });
   $('cN').value = k.naam; $('cN').oninput = e => { k.naam = e.target.value.trim() || naam(); if (S.cert) S.cert.naam = k.naam; keep(); $('cB').disabled = true; clearTimeout(wacht); wacht = setTimeout(opnieuw2, 450); };
-  $('cB').onclick = async () => {
-    Sound.fx('click'); const zeg2 = t => { if (el.isConnected) $('cM').innerHTML = tw(t); }, foto = ['Bewaren lukt hier niet. Tik op de foto om hem groot te zien en maak een screenshot.', 'Saving does not work here. Tap the photo to see it full screen and take a screenshot.'];
-    try { const d = await opslaan; if (!d) return zeg2(foto); await d.save({ filename: `certificaat-${certStijl === 'delft' ? 'delfts-blauw' : 'ansichtkaart'}.png`, data: blob }); zeg2(['Bewaard! Open Instagram, maak een nieuw verhaal en kies deze foto.', 'Saved! Open Instagram, make a new story and choose this photo.']); }
-    catch (e) { zeg2(e && e.code === 'declined' ? ['Niet bewaard. Tik nog een keer als je de foto toch wilt.', 'Not saved. Tap again if you do want the photo.'] : e && e.code === 'rate_limited' ? ['Wacht even en probeer het nog een keer.', 'Wait a moment and try again.'] : foto); }
-  };
+  bewaarKnop($('cB'), () => [`certificaat-${certStijl === 'delft' ? 'delfts-blauw' : 'ansichtkaart'}-${certMaat === 'gewoon' ? 'foto' : 'verhaal'}.png`, blob]);
 }
 const opslaan = window.claude && claude.use ? claude.use('downloads').catch(() => null) : Promise.resolve(webBewaar);
 function openCert() {
@@ -2897,7 +2915,7 @@ function openFoto() {
       <p style="margin-top:14px">${tw(['Kies de maat', 'Choose the size'])}</p><div class="stijl maat" id="fM">${Object.entries(MAAT).map(([k, m]) => `<button data-k="${k}"><img alt="">${tw([m.n, m.en])}</button>`).join('')}</div>
       <div class="fz" id="fZ"><button data-z="2.6">${tw(['Ver weg', 'Far away'])}</button><button data-z="3.8">${tw(['Dichtbij', 'Close up'])}</button></div>
       <img id="fI" alt="Jouw foto"><p class="u" style="text-align:center">${tw(['Tik op de foto om hem groot te zien.', 'Tap the photo to see it full screen.'])}</p>
-      <div class="row"><button class="go" id="fB" disabled>${tw(['Bewaar de foto', 'Save the photo'])}</button></div><p class="u" id="fP" style="margin-top:10px">${tw(['Deel de foto daarna op Instagram, Facebook of WhatsApp.', 'Then share the photo on Instagram, Facebook or WhatsApp.'])}</p></div>`, hud, bouw);
+      <div class="row"><button class="go" id="fB" disabled>${tw(['Bewaar de foto', 'Save the photo'])}</button></div></div>`, hud, bouw);
     const el = $('fM'), blobs = {}; let ronde = 0, wacht; $('fT').value = fotoTekst;
     const toon = () => { el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === fotoMaat)); $('fZ').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.z === fotoZoom)); $('fI').style.aspectRatio = MAAT[fotoMaat].w + '/' + MAAT[fotoMaat].h; if (blobs[fotoMaat]) $('fI').src = fotoUrl[fotoMaat]; $('fB').disabled = !blobs[fotoMaat]; };
     const maak = async () => {
@@ -2909,11 +2927,7 @@ function openFoto() {
     el.querySelectorAll('button').forEach(b => b.onclick = () => { Sound.fx('click'); fotoMaat = b.dataset.k; toon(); });
     $('fZ').querySelectorAll('button').forEach(b => b.onclick = () => { Sound.fx('click'); fotoZoom = +b.dataset.z; maak(); });
     $('fI').onclick = () => { if (!blobs[fotoMaat]) return; const o = document.createElement('div'); o.id = 'cG'; o.innerHTML = '<img alt="Jouw foto">'; o.firstChild.src = fotoUrl[fotoMaat]; o.onclick = () => o.remove(); document.body.append(o); };
-    $('fB').onclick = async () => {
-      Sound.fx('coin'); const zeg2 = t => { if (el.isConnected) $('fP').innerHTML = tw(t); }, mis = ['Bewaren lukt hier niet. Tik op de foto om hem groot te zien en maak een screenshot.', 'Saving does not work here. Tap the photo to see it full screen and take a screenshot.'], k = fotoMaat;
-      try { const d = await opslaan; if (!d) return zeg2(mis); await d.save({ filename: `koninkrijk-der-dieren-${k === 'verhaal' ? 'verhaal' : 'foto'}.png`, data: blobs[k] }); zeg2(['Bewaard! Je kunt de foto nu delen.', 'Saved! You can share the photo now.']); }
-      catch (e) { zeg2(e && e.code === 'declined' ? ['Niet bewaard. Tik nog een keer als je de foto toch wilt.', 'Not saved. Tap again if you do want the photo.'] : e && e.code === 'rate_limited' ? ['Wacht even en probeer het nog een keer.', 'Wait a moment and try again.'] : mis); }
-    };
+    bewaarKnop($('fB'), () => [`koninkrijk-der-dieren-${fotoMaat === 'verhaal' ? 'verhaal' : 'foto'}.png`, blobs[fotoMaat]]);
     maak();
   }; bouw();
 }
